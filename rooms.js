@@ -64,7 +64,7 @@ export const ROOMS = {
   },
 
   ant: {
-    wall: '#1c5a34', floor: '#16351f', wash: '#8fe85c', c: '#a4f06a', door: ['#e4412a', '#fff3d6'], lines: ['ANT', 'DOMINION'], hint: 'Drop a crumb',
+    wall: '#1c5a34', floor: '#16351f', wash: '#8fe85c', c: '#a4f06a', door: ['#e4412a', '#fff3d6'], lines: ['ANT WARS:', 'CONQUER', 'THE MAP'], hint: 'Drop a crumb',
     dress(G, room) {
       const { at, side, back, front, wide, burst } = room, r = random(5), n = 90, m = new THREE.Matrix4(), blades = new THREE.InstancedMesh(new THREE.ConeGeometry(.34, 1, 4).translate(0, .5, 0), paint('#3fae4a', .8), n)
       for (let i = 0; i < n; i++) {

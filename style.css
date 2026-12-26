@@ -63,7 +63,7 @@ li:first-child .badge:focus-visible .tip { transform: none }
 /* Panels that hang in the world: ride.js gives each a matrix. The canvas lies over .shot, which is seen through a hole in it. */
 .shot, .name, .info { position: fixed; left: 0; top: 0; transform-origin: 0 0; display: none }
 .shot.on, .name.on, .info.on { display: block }
-.name { z-index: 2; white-space: nowrap; font-size: min(2.75vw, 5.2vh) }
+.name { z-index: 2; white-space: nowrap; font-size: calc(min(2.75vw, 5.2vh) * var(--fit, 1)) }
 .shot { z-index: 0; background: #0b0e14 }
 
 /* Television */
@@ -121,7 +121,8 @@ dt { font: 400 clamp(24px, min(2.5vw, 4.9vh), 56px)/1 Bungee, sans-serif; color:
 /* Signs over everything */
 .hint, .tag, .toast { position: fixed; z-index: 6; font-weight: 700; border-radius: 99px }
 .hint, .tag { left: 0; top: 0; padding: .45em 1em; background: var(--night); font-size: clamp(16px, 2.3vh, 25px); line-height: 1.3; white-space: nowrap; opacity: 0; transition: opacity .3s ease-out; pointer-events: none }
-.tag { background: var(--cream); color: var(--night); transition-duration: .12s }
+/* Hangs at the hub of the big wheel, --wheel is its radius on the screen: letters of this size never reach the cabins. */
+.tag { max-width: 10em; background: var(--cream); color: var(--night); font-size: min(clamp(16px, 2.3vh, 25px), var(--wheel) * .115); white-space: pre-line; text-align: center; transition-duration: .12s }
 .hint.on, .tag.on { opacity: 1 }
 .hint::before { content: ''; position: absolute; left: 50%; bottom: calc(100% + 14px); width: 46px; aspect-ratio: 1; margin-left: -23px; border: 4px solid #fff; border-radius: 50%; animation: ping 1.5s cubic-bezier(.2, .7, .3, 1) infinite }
 @keyframes ping { from { transform: scale(.35); opacity: 1 } to { transform: scale(1.15); opacity: 0 } }
@@ -154,7 +155,7 @@ dt { font: 400 clamp(24px, min(2.5vw, 4.9vh), 56px)/1 Bungee, sans-serif; color:
   .tv { --gap: 5px; width: min(100vw - 10px - 4.1vh, 106vh); padding: 7px 7px 8px }
   .thumbs button::after { content: ''; position: absolute; inset: 0 0 -9px }
   .bar { gap: 8px }
-  .name { width: min(100vw - 10px - 4.1vh, 106vh); font-size: clamp(25px, 4.4vw, 52px); white-space: normal }
+  .name { width: min(100vw - 10px - 4.1vh, 106vh); font-size: clamp(25px, 4.4vw, 52px); white-space: normal; text-wrap: balance }
   .info, .about { width: calc(100vw - 24px - 4.1vh) }
   .info p { font-size: clamp(18.5px, 3vw, 32px); line-height: 1.38 }
   .facts { grid-template-columns: .85fr 1.45fr 1fr; gap: 12px; margin: 16px 0 20px }

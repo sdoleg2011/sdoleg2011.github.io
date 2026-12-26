@@ -58,7 +58,8 @@ const thing = o => { o.castShadow = o.receiveShadow = false; return o }
 // The panels of a room and the free space between them.
 function panels(G, k) {
   const [name, shot, info] = sections[k], side = k % 2 ? 1 : -1, { c, wash } = LOOKS[k]
-  const w = shot.offsetWidth, h = shot.offsetHeight, nw = name.offsetWidth, nh = name.offsetHeight, iw = info.offsetWidth, ih = info.offsetHeight
+  const w = shot.offsetWidth; name.style.setProperty('--fit', 1); name.style.setProperty('--fit', Math.min(1, (w - .6 * U) / name.offsetWidth)) // a long name gets smaller letters: its sign is never wider than the television
+  const h = shot.offsetHeight, nw = name.offsetWidth, nh = name.offsetHeight, iw = info.offsetWidth, ih = info.offsetHeight
   const edge = phone ? .16 : .24, padX = phone ? .16 : .36, padY = phone ? .22 : .38, foot = phone ? .34 : .62, yaw = phone ? 0 : -side * .13, cy = phone ? H * .66 : H * .5
   // A turned panel comes nearer with its outer edge: both are placed so that this edge stays on the screen, and cx is the
   // middle of the free view between them. o: from the middle to the centre of a panel, inner: to its inner edge, in pixels.
@@ -122,6 +123,7 @@ function build() {
   if (!phone) {
     const z = -12, half = TAN * (far - z) * W / H, r = clamp(Math.min((half - front.half * (far - z) / far - .8) / 2.4, ((front.roof - EYE) * (far - z) / far + EYE) / 2.55), 3, 7) // beside the head and below the letters
     spin = wheel(outside, { x: half - r * 1.22 - .4, z, r, bulbs, tag, visit: g => rideTo(shown.includes(g) ? shown.indexOf(g) : N), cabins: Array.from({ length: Math.max(10, GAMES.length) }, (_, i) => GAMES[i % GAMES.length]).map(g => ({ game: g, picture: icons[g.id], color: ROOMS[g.id]?.c ?? '#ffc53d' })) })
+    tagSign.style.setProperty('--wheel', `${r * F / (far - z)}px`)
   }
   const door = (o, k) => ({ o, r: 2.2, y: 2.1, tap: () => rideTo(k) })
   outside.room = {
@@ -199,7 +201,7 @@ for (const type of ['wheel', 'touchstart', 'keydown', 'mousedown']) addEventList
 
 const v = new THREE.Vector3(), MV = new THREE.Matrix4(), n5 = x => x.toFixed(5)
 const pin = (el, shift = 0, limit = W) => { v.project(camera); el.style.transform = `translate(${clamp((v.x + 1) / 2 * W, now.cx - limit, now.cx + limit).toFixed(1)}px,${Math.min(H - 58, (1 - v.y) / 2 * H + shift).toFixed(1)}px) translate(-50%,0)` }
-function tag(text, at) { tagged = true; if (tagSign.textContent !== text) tagSign.textContent = text; v.copy(at); pin(tagSign, 37) }
+function tag(text, at) { text = text.replace(/([,:]) /, '$1\n'); tagged = true; if (tagSign.textContent !== text) tagSign.textContent = text; v.copy(at); pin(tagSign) }
 function hangOn(o, cx, cy) { // CSS follows the same camera as WebGL
   const e = MV.multiplyMatrices(camera.matrixWorldInverse, o.g.matrixWorld).elements
   const css = `translate(${n5(cx)}px,${n5(cy)}px) perspective(${n5(F)}px) matrix3d(${n5(e[0])},${n5(-e[1])},${n5(e[2])},0,${n5(-e[4])},${n5(e[5])},${n5(-e[6])},0,${n5(e[8])},${n5(-e[9])},${n5(e[10])},0,${n5(e[12] * U)},${n5(-e[13] * U)},${n5(e[14] * U + F)},1) translate(-50%,-50%)`
