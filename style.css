@@ -1,0 +1,202 @@
+/* The whole ride is scaled by the window height, so panel sizes are in vh with limits for small and huge windows. */
+:root { color-scheme: dark; --c: #ffc53d; --night: #07131f; --cream: #ffe9bf }
+*, *::before, *::after { box-sizing: border-box; min-width: 0 }
+html { -webkit-text-size-adjust: 100%; scrollbar-color: #ffc53d #07131f; touch-action: pan-y pinch-zoom }
+body {
+  position: relative; margin: 0; overflow-x: clip; background: #050d16; color: #fff; font: 500 20px/1.45 Barlow, 'Segoe UI', sans-serif;
+  -webkit-font-smoothing: antialiased; -webkit-user-select: none; user-select: none;
+}
+h1, h2, p, dl, dd, ul { margin: 0; padding: 0 }
+h2 { font: 400 40px/1 Bungee, sans-serif; text-transform: uppercase }
+ul { list-style: none }
+a { color: inherit }
+a, button { touch-action: manipulation; -webkit-tap-highlight-color: transparent }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer }
+img, video { display: block; max-width: 100%; height: auto; -webkit-user-drag: none }
+[hidden] { display: none !important }
+:focus-visible { outline: 3px solid #fff; outline-offset: 3px }
+::selection { background: #ffc53d; color: var(--night) }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap }
+.tall { position: fixed; top: 0; height: 100vh; height: 100lvh; visibility: hidden; pointer-events: none }
+.skip { position: fixed; z-index: 7; top: 12px; left: 50%; padding: 12px 22px; background: #fff; color: var(--night); border-radius: 99px; font-weight: 700; transform: translate(-50%, -90px) }
+.skip:focus { transform: translate(-50%, 0) }
+canvas { position: fixed; z-index: 1; left: 0; top: 0; display: block; pointer-events: none }
+
+/* First screen */
+.hero {
+  position: absolute; z-index: 3; inset: 0 0 auto; height: 100svh; padding: clamp(14px, 3.2vh, 40px) 4vw;
+  display: flex; flex-direction: column; justify-content: space-between; align-items: flex-start; pointer-events: none;
+}
+.hero > * { pointer-events: auto }
+.hero, .about { overflow-x: clip } /* or the labels of the last icons make the page wider than a small phone */
+.pitch { max-width: min(11em, 46vw - 290px); padding-bottom: 1.6vh; font-weight: 700; font-size: clamp(23px, 3.5vh, 46px); line-height: 1.16; text-wrap: balance }
+
+/* Contact badges: the same on the first screen and at the end */
+.contacts { display: flex; flex-wrap: wrap; gap: clamp(9px, 1.3vh, 16px) }
+.badge {
+  --b: #5865f2; --f: #fff; position: relative; display: grid; place-items: center; width: clamp(48px, 6.4vh, 76px); aspect-ratio: 1;
+  background: var(--b); color: var(--f); border-radius: 27%; transition: transform .16s ease-out;
+}
+.badge svg { width: 56% }
+.telegram { --b: #fff; --f: #229ed9 }
+.telegram svg { width: 76% }
+.instagram { --b: radial-gradient(circle at 28% 108%, #fdc468 0 8%, #f9603a 40%, #d92e7f 62%, #7638fa 100%) }
+.gmail { --b: #fff; --f: #ea4335 }
+.roport { --b: #101722; box-shadow: inset 0 0 0 2px #ffffff47 }
+.roport svg { width: 52% }
+.badge:active { transform: scale(.94) }
+.sound {
+  position: fixed; right: clamp(12px, 2vh, 26px); bottom: clamp(12px, 2vh, 26px); display: grid; place-items: center; width: clamp(44px, 5.4vh, 62px); aspect-ratio: 1;
+  background: #101722; box-shadow: inset 0 0 0 2px #ffffff47; color: var(--cream); border-radius: 27%; transition: transform .16s ease-out;
+}
+.sound svg { width: 56% }
+.sound[aria-pressed=true] .i-mute, .sound[aria-pressed=false] .i-loud { display: none }
+.sound:active { transform: scale(.94) }
+.tip {
+  position: absolute; z-index: 1; top: calc(100% + 10px); left: 50%; padding: 5px 12px; background: var(--cream); color: var(--night); border-radius: 8px;
+  font-weight: 700; font-size: 16px; line-height: 1.4; white-space: nowrap; opacity: 0; transform: translate(-50%, -5px); transition: opacity .14s ease-out, transform .14s ease-out; pointer-events: none;
+}
+.badge:focus-visible .tip { opacity: 1; transform: translate(-50%, 0) }
+li:first-child .tip { left: 0; transform: translate(0, -5px) }
+li:first-child .badge:focus-visible .tip { transform: none }
+
+/* Panels that hang in the world: ride.js gives each a matrix. The canvas lies over .shot, which is seen through a hole in it. */
+.shot, .name, .info { position: fixed; left: 0; top: 0; transform-origin: 0 0; display: none }
+.shot.on, .name.on, .info.on { display: block }
+.name { z-index: 2; white-space: nowrap; font-size: min(2.75vw, 5.2vh) }
+.shot { z-index: 0; background: #0b0e14 }
+
+/* Television */
+.tv { --bar: clamp(44px, 5.4vh, 62px); --gap: .9vh; width: min(41vw, 76vh); padding: 1.15vh 1.15vh 1.3vh }
+.screen { position: relative; aspect-ratio: 16 / 9; overflow: hidden; background: #000; border-radius: 5px; cursor: pointer }
+.screen > * { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover }
+.bar { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 1.2vh; height: var(--bar) }
+.photo .bar { display: none } /* a screenshot takes the place of the video controls, so the set and the thumbnails stay where they are */
+.photo .screen { box-sizing: content-box; padding-bottom: calc(var(--bar) - var(--gap)); margin-bottom: var(--gap) }
+.photo .screen img { object-fit: contain } /* whole: the game's own buttons stand at its edges */
+.pp { width: var(--bar); height: 100%; display: grid; place-items: center; color: var(--c); border-radius: 8px }
+.pp svg { width: 62%; grid-area: 1 / 1 }
+.i-pause, .playing .pp .i-play { visibility: hidden }
+.playing .i-pause { visibility: visible }
+.clock { padding-right: .4vh; font-weight: 700; font-size: clamp(14px, 2vh, 21px); font-variant-numeric: tabular-nums; white-space: nowrap }
+.bar input { --part: 0; appearance: none; width: 100%; height: 100%; margin: 0; background: none; cursor: pointer; touch-action: none }
+.bar input::-webkit-slider-runnable-track { height: 8px; border-radius: 4px; background: linear-gradient(90deg, var(--c) calc(var(--part) * 100%), #3a4350 0) }
+.bar input::-moz-range-track { height: 8px; border-radius: 4px; background: linear-gradient(90deg, var(--c) calc(var(--part) * 100%), #3a4350 0) }
+.bar input::-webkit-slider-thumb { appearance: none; width: 20px; height: 20px; margin-top: -6px; border-radius: 50%; background: #fff }
+.bar input::-moz-range-thumb { width: 20px; height: 20px; border: 0; border-radius: 50%; background: #fff }
+.thumbs { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--gap) }
+.thumbs button { position: relative; border-radius: 5px; transition: transform .16s ease-out }
+.thumbs img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 5px; opacity: .6; transition: opacity .16s ease-out }
+.thumbs svg { position: absolute; inset: 0; width: 36%; margin: auto; color: #fff }
+.thumbs button[aria-pressed=true] { outline: 3px solid var(--c); outline-offset: 0 }
+.thumbs button[aria-pressed=true] img { opacity: 1 }
+.thumbs button:active { transform: scale(.96) }
+
+/* Text panel */
+.info { z-index: 2; width: clamp(270px, min(24.5vw, 48vh), 620px); -webkit-user-select: text; user-select: text }
+.info p { font-size: clamp(16.5px, min(1.38vw, 2.6vh), 28px); text-wrap: pretty }
+.facts { display: grid; gap: 1.7vh; margin: 3.1vh 0 3.6vh }
+.facts div { display: grid; grid-template-columns: auto 1fr; align-items: baseline; column-gap: .7em }
+.facts dd { font-size: clamp(16px, min(1.3vw, 2.45vh), 26px); line-height: 1.3; text-wrap: balance }
+dt { font: 400 clamp(24px, min(2.5vw, 4.9vh), 56px)/1 Bungee, sans-serif; color: var(--c); white-space: nowrap }
+.play {
+  display: inline-flex; align-items: center; min-height: clamp(50px, 6.6vh, 78px); padding: 0 1.5em; background: var(--c); color: #0a0d14; border-radius: 99px;
+  font-weight: 700; font-size: clamp(18px, 2.6vh, 29px); text-decoration: none; transition: transform .16s ease-out;
+}
+.play:active { transform: scale(.97) }
+
+/* The last room: all games on one board, the author next to it. More games make more rows, the board stays on the stage. */
+.board { width: min(41vw, 68vh, 46vh * var(--cols) / var(--rows)); padding: 2.2vh }
+.board.on { display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); gap: 2vh 1.8vh }
+.tile { container-type: inline-size; display: grid; gap: .9vh; width: 100%; text-align: center; text-decoration: none; transition: transform .16s ease-out }
+.tile img, .tile b { width: 100%; aspect-ratio: 1; border-radius: 17% }
+.tile span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; min-height: 2.4em; font-weight: 700; font-size: clamp(12px, 11cqw, 24px); line-height: 1.2; text-wrap: balance }
+.tile:active { transform: scale(.97) }
+.yours b { display: grid; place-items: center; padding: 0 14%; border: 4px dotted var(--c); color: var(--c); font: 400 17.5cqw/1.08 Bungee, sans-serif; text-transform: uppercase }
+.about { width: clamp(300px, min(27vw, 53vh), 700px) }
+.about h2 { margin-bottom: 2.6vh; color: var(--c); font-size: min(3.1vw, 5.9vh); text-wrap: balance }
+.about p { margin-bottom: 1.5vh }
+.about .contacts { margin-top: 3vh }
+
+/* Signs over everything */
+.hint, .tag, .toast { position: fixed; z-index: 6; font-weight: 700; border-radius: 99px }
+.hint, .tag { left: 0; top: 0; padding: .45em 1em; background: var(--night); font-size: clamp(16px, 2.3vh, 25px); line-height: 1.3; white-space: nowrap; opacity: 0; transition: opacity .3s ease-out; pointer-events: none }
+.tag { background: var(--cream); color: var(--night); transition-duration: .12s }
+.hint.on, .tag.on { opacity: 1 }
+.hint::before { content: ''; position: absolute; left: 50%; bottom: calc(100% + 14px); width: 46px; aspect-ratio: 1; margin-left: -23px; border: 4px solid #fff; border-radius: 50%; animation: ping 1.5s cubic-bezier(.2, .7, .3, 1) infinite }
+@keyframes ping { from { transform: scale(.35); opacity: 1 } to { transform: scale(1.15); opacity: 0 } }
+.toast {
+  left: 50%; bottom: 24px; width: max-content; max-width: calc(100vw - 32px); text-align: center; padding: 13px 24px; background: #fff; color: var(--night); opacity: 0; visibility: hidden;
+  transform: translate(-50%, 12px); transition: opacity .2s ease-out, transform .2s ease-out, visibility 0s .2s;
+}
+.toast.on { opacity: 1; visibility: visible; transform: translate(-50%, 0); transition-delay: 0s }
+
+/* While the ride is being put together: a row of bulbs lights up */
+.load { position: fixed; z-index: 5; inset: 0; display: grid; place-content: center; justify-items: center; gap: 26px; background: #050d16; font: 400 clamp(34px, 6vw, 84px)/1 Bungee, sans-serif; color: var(--cream); transition: opacity .5s ease-out, visibility 0s .5s }
+.load.off { opacity: 0; visibility: hidden; pointer-events: none }
+.load i { width: 264px; height: 22px; background: radial-gradient(circle, #2a3a49 0 6px, #0000 7px) 0 0 / 22px 22px }
+.load i::after { content: ''; display: block; height: 100%; background: radial-gradient(circle, #ffc53d 0 7px, #0000 8px) 0 0 / 22px 22px; clip-path: inset(0 calc(100% - var(--p, 0) * 100%) 0 0) }
+
+@media (hover: hover) and (pointer: fine) {
+  .badge:hover, .sound:hover { transform: translateY(-3px) scale(1.06) }
+  .badge:hover .tip { opacity: 1; transform: translate(-50%, 0) }
+  li:first-child .badge:hover .tip { transform: none }
+  .pp:hover { background: #1c2430 }
+  .thumbs button:hover img { opacity: 1 }
+  .play:hover { transform: scale(1.04) }
+  .tile:hover { transform: scale(1.045) }
+  .tile:hover span { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px }
+}
+
+@media (max-aspect-ratio: 11/10) {
+  .hero { padding: 16px 18px 22px; justify-content: flex-start; gap: 14px }
+  .pitch { max-width: 14em; padding: 0; font-size: clamp(22px, 3.6vw, 40px) }
+  .tv { --gap: 5px; width: min(100vw - 10px - 4.1vh, 106vh); padding: 7px 7px 8px }
+  .thumbs button::after { content: ''; position: absolute; inset: 0 0 -9px }
+  .bar { gap: 8px }
+  .name { width: min(100vw - 10px - 4.1vh, 106vh); font-size: clamp(25px, 4.4vw, 52px); white-space: normal }
+  .info, .about { width: calc(100vw - 24px - 4.1vh) }
+  .info p { font-size: clamp(18.5px, 3vw, 32px); line-height: 1.38 }
+  .facts { grid-template-columns: .85fr 1.45fr 1fr; gap: 12px; margin: 16px 0 20px }
+  .facts div { display: block }
+  .facts dd { font-size: clamp(15px, 2.5vw, 26px) }
+  dt { margin-bottom: 5px; font-size: clamp(20px, 4vw, 44px) }
+  .board { width: min(100vw - 10px - 4.1vh, 44vh * var(--cols) / var(--rows)); padding: 12px }
+  .board.on { gap: 12px 10px }
+  .tile span { font-size: clamp(12px, 14cqw, 24px) }
+  .yours b { border-width: 3px }
+  .about h2 { margin-bottom: 14px; font-size: clamp(31px, 5vw, 56px) }
+  .about .contacts { margin-top: 18px; gap: 11px }
+  .about .badge { width: min(max(56px, 8vw), (100vw - 58px - 44px) / 5) }
+  .toast { bottom: calc(clamp(44px, 5.4vh, 62px) + 28px) } /* above the sound button */
+}
+
+/* A phone on its side: very little height */
+@media (max-height: 480px) and (min-aspect-ratio: 11/10) {
+  .pitch { max-width: 27vw; font-size: 18px }
+  .bar { gap: 6px }
+  .info, .about { width: 296px }
+  .info p { font-size: 14px; line-height: 1.35 }
+  .facts { gap: 5px; margin: 9px 0 12px }
+  .facts dd { font-size: 14px; line-height: 1.2 }
+  dt { font-size: 18px }
+  .play { min-height: 44px; font-size: 16px }
+  .about h2 { margin-bottom: 8px; font-size: 20px }
+  .about p { margin-bottom: 6px }
+  .about .contacts { margin-top: 10px }
+  .about .badge { width: 44px }
+  .tile span { font-size: 12px }
+}
+
+/* No WebGL: an ordinary page with the same content */
+.flat main { display: grid; gap: 90px; padding: 0 4vw 90px }
+.flat .hero { position: static; height: auto; gap: 40px; padding-bottom: 60px }
+.flat section { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 24px 40px; align-items: center }
+.flat .shot, .flat .name, .flat .info { position: static; display: block }
+.flat .name { grid-column: 1 / -1 }
+.flat .board { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px }
+.flat canvas, .flat .hint, .flat .tag { display: none }
+.flat .sr { position: static; width: auto; height: auto; clip-path: none; font: 400 60px/1 Bungee, sans-serif }
+@media (max-width: 860px) { .flat section { grid-template-columns: minmax(0, 1fr) } }
+
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important } }
