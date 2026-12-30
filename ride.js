@@ -201,7 +201,7 @@ for (const type of ['wheel', 'touchstart', 'keydown', 'mousedown']) addEventList
 
 const v = new THREE.Vector3(), MV = new THREE.Matrix4(), n5 = x => x.toFixed(5)
 const pin = (el, shift = 0, limit = W) => { v.project(camera); el.style.transform = `translate(${clamp((v.x + 1) / 2 * W, now.cx - limit, now.cx + limit).toFixed(1)}px,${Math.min(H - 58, (1 - v.y) / 2 * H + shift).toFixed(1)}px) translate(-50%,0)` }
-function tag(text, at) { text = text.replace(/([,:]) /, '$1\n'); tagged = true; if (tagSign.textContent !== text) tagSign.textContent = text; v.copy(at); pin(tagSign) }
+function tag(text, at) { text = text.replace(/([,:]) | (?=\[)/, '$1\n'); tagged = true; if (tagSign.textContent !== text) tagSign.textContent = text; v.copy(at); pin(tagSign) }
 function hangOn(o, cx, cy) { // CSS follows the same camera as WebGL
   const e = MV.multiplyMatrices(camera.matrixWorldInverse, o.g.matrixWorld).elements
   const css = `translate(${n5(cx)}px,${n5(cy)}px) perspective(${n5(F)}px) matrix3d(${n5(e[0])},${n5(-e[1])},${n5(e[2])},0,${n5(-e[4])},${n5(e[5])},${n5(-e[6])},0,${n5(e[8])},${n5(-e[9])},${n5(e[10])},0,${n5(e[12] * U)},${n5(-e[13] * U)},${n5(e[14] * U + F)},1) translate(-50%,-50%)`

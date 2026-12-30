@@ -11,7 +11,7 @@ export const GAMES = [
     shots: ['Chasing the zombie king through a purple city', '5,783 km/h in Bone Canyon', 'Saws out on Frozen Lake', 'The zombie toad in Toxic Swamp'],
   },
   {
-    id: 'ant', name: 'Ant Wars: Conquer the Map', url: play('82486642779238/Ant-Wars-Conquer-the-Map'),
+    id: 'ant', name: 'Ant Wars [Map\u00a0PvP]', url: play('82486642779238/Ant-Wars'),
     text: 'A real-time strategy on one shared forest floor. Colonies of players and bots spread over the same map, make pacts and break them.',
     facts: [['28', 'colonies on one map'], ['60%', 'of the land wins the round'], ['12 min', 'is the longest round']],
     shots: ['A small colony in the first minute', 'Twenty-eight colonies share the map', 'The red colony takes the middle', 'Two empires meet at the border'],
